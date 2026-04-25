@@ -1,0 +1,154 @@
+﻿@model ASC.Web.Areas.Configuration.Models.MasterKeysViewModel
+
+@{
+    Layout = "_SecureLayout";
+}
+
+<div class="row"></div>
+
+<div class="row padding-top-20px padding-left-20px padding-right-20px">
+    <div class="row z-depth-3">
+
+        <div class="section white-text padding-left-10px blue-grey lighten-1">
+            <h5>Master Keys</h5>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="col s12 padding-bottom-15px">
+            @if (Model.MasterKeys != null)
+            {
+                <table class="highlight centered" id="tblMasterkeys">
+                    <thead>
+                        <tr>
+                            <th>Row Key</th>
+                            <th>Partition Key</th>
+                            <th>Name</th>
+                            <th>Is Active</th>
+                            <th>Image</th>
+                            <th>Edit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.MasterKeys)
+                        {
+                            <tr>
+                                <td>@item.RowKey</td>
+                                <td>@item.PartitionKey</td>
+                                <td>@item.Name</td>
+                                <td>@item.IsActive</td>
+                                <td>
+                                    <img src="@(item.IsActive ? "/images/green_tick.png" : "/images/red_cross.png")" />
+                                </td>
+                                <td>
+                                    <i class="small material-icons edit cursor-hand">mode_edit</i>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+
+@* DETAILS *@
+<div class="row z-depth-3">
+    <div class="col s12 padding-8px">
+
+        <div class="section white-text padding-left-10px blue-grey lighten-1">
+            <h5>Master Key Details</h5>
+        </div>
+
+        <div class="divider"></div>
+
+        <form asp-controller="MasterData" asp-action="MasterKeys" method="post"
+              class="col s12" id="formMasterKey">
+
+            <input type="hidden" asp-for="IsEdit" id="IsEdit" />
+            <input type="hidden" asp-for="MasterKeyInContext.RowKey" />
+            <input type="hidden" asp-for="MasterKeyInContext.PartitionKey" />
+
+            <div class="row">
+                <div class="input-field col s4">
+                    <input asp-for="MasterKeyInContext.RowKey" id="Input_MasterKey_RowKey" disabled />
+                    <label asp-for="MasterKeyInContext.RowKey"></label>
+                </div>
+
+                <div class="input-field col s4">
+                    <input asp-for="MasterKeyInContext.Name" id="MasterKeyInContext_Name" />
+                    <label asp-for="MasterKeyInContext.Name"></label>
+                </div>
+
+                <div class="input-field col s4">
+                    <div class="switch">
+                        <label>
+                            Is Active
+                            <input asp-for="MasterKeyInContext.IsActive" id="MasterKeyInContext_IsActive" />
+                            <span class="lever"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row right-align">
+                <button class="btn waves-effect waves-light btnSubmit" type="submit">
+                    Create
+                    <i class="material-icons right">send</i>
+                </button>
+
+                <button class="btn red lighten-1 reset" type="button">
+                    Reset
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            var table = $('#tblMasterkeys').DataTable({
+                pageLength: 3,
+                lengthMenu: [[3, 5, 10, -1], [3, 5, 10, "All"]]
+            });
+
+            $('#tblMasterkeys').css("width", "100%");
+            $('select[name="tblMasterkeys_length"]').formSelect();
+
+            // Hide PartitionKey
+            table.column(1).visible(false);
+
+            // EDIT CLICK
+            $(document).on('click', '.edit', function () {
+
+                var data = table.row($(this).parents('tr')).data();
+
+                $('#IsEdit').val('True');
+
+                $('#MasterKeyInContext_RowKey').val(data[0]);
+                $('#Input_MasterKey_RowKey').val(data[0]);
+
+                $('#MasterKeyInContext_PartitionKey').val(data[1]);
+
+                $('#MasterKeyInContext_Name').val(data[2]).addClass('valid');
+
+                $('#MasterKeyInContext_IsActive').prop('checked', data[3] === 'True' || data[3] === true);
+
+                $('.btnSubmit').text('Save');
+
+                M.updateTextFields();
+            });
+
+            // RESET
+            $(document).on('click', '.reset', function () {
+                $('#formMasterKey')[0].reset();
+                $('#IsEdit').val('False');
+                $('.btnSubmit').text('Create');
+            });
+
+        });
+    </script>
+}
