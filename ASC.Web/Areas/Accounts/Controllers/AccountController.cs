@@ -15,12 +15,12 @@ namespace ASC.Web.Areas.Accounts.Controllers
     {
         private readonly UserManager<IdentityUser> _userManager;
         private readonly IEmailSender _emailSender;
-        private readonly SignInManager<IdentityUser> _signInManager; // ✅ thêm cho đúng
+        private readonly SignInManager<IdentityUser> _signInManager; 
 
         public AccountController(
             UserManager<IdentityUser> userManager,
             IEmailSender emailSender,
-            SignInManager<IdentityUser> signInManager) // ✅ thêm vào constructor
+            SignInManager<IdentityUser> signInManager) 
         {
             _userManager = userManager;
             _emailSender = emailSender;
@@ -51,7 +51,6 @@ namespace ASC.Web.Areas.Accounts.Controllers
             });
         }
 
-        // ================= POST =================
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -280,7 +279,7 @@ namespace ASC.Web.Areas.Accounts.Controllers
                     ModelState.AddModelError("", p.Description)
                 );
 
-                return View(profile); // ✅ fix
+                return View(profile); 
             }
 
             await _signInManager.RefreshSignInAsync(user);

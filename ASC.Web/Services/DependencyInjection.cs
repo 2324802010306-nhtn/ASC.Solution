@@ -11,29 +11,32 @@ namespace ASC.Web.Services
 {
     public static class DependencyInjection
     {
-        // ================= CONFIG SERVICES =================
+
         public static IServiceCollection AddConfig(this IServiceCollection services, IConfiguration config)
         {
-            // 🔹 Connection string
             var connectionString = config.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(connectionString));
 
-            // 🔹 AppSettings
             services.AddOptions();
             services.Configure<ApplicationSettings>(config.GetSection("AppSettings"));
 
-            // 🔹 Authentication + Google
             services.AddAuthentication()
                 .AddGoogle(options =>
                 {
-                    var googleSection = config.GetSection("Authentication:Google");
+                    IConfigurationSection googleSection = config.GetSection("Authentication:Google");
 
                     options.ClientId = googleSection["ClientId"];
                     options.ClientSecret = googleSection["ClientSecret"];
                 });
+
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = config["CacheSettings:CacheConnectionString"];
+                options.InstanceName = config["CacheSettings:CacheInstance"];
+            });
 
             return services;
         }
@@ -58,8 +61,11 @@ namespace ASC.Web.Services
             services.AddSingleton<IIdentitySeed, IdentitySeed>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-            // 🔹 Master Data (thêm vào đây)
+            // 🔹 Master Data (đã thêm vào đây)
+            services.AddScoped<IMasterDataCacheOperations, MasterDataCacheOperations>();
+            services.AddScoped<IServiceRequestOperations, ServiceRequestOperations>();
             services.AddScoped<IMasterDataOperations, MasterDataOperations>();
+
             services.AddAutoMapper(typeof(ApplicationDbContext));
 
             // 🔹 Cache + Session

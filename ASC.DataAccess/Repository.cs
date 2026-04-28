@@ -2,15 +2,16 @@
 using ASC.Model.BaseTypes;
 using Microsoft.EntityFrameworkCore;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
 public class Repository<T> : IRepository<T> where T : BaseEntity, new()
 {
     private DbContext dbContext;
+
     public Repository(DbContext _dbContext)
     {
         this.dbContext = _dbContext;
@@ -21,14 +22,17 @@ public class Repository<T> : IRepository<T> where T : BaseEntity, new()
         var entityToInsert = entity as BaseEntity;
         entityToInsert.CreatedDate = DateTime.UtcNow;
         entityToInsert.UpdatedDate = DateTime.UtcNow;
-        var result = dbContext.Set<T>().AddAsync(entity).Result;
-        return result as T;
+
+        var result = await dbContext.Set<T>().AddAsync(entity);
+
+        return result.Entity;
     }
 
     public void Update(T entity)
     {
         var entityToUpdate = entity as BaseEntity;
         entityToUpdate.UpdatedDate = DateTime.UtcNow;
+
         dbContext.Set<T>().Update(entity);
     }
 
@@ -37,24 +41,46 @@ public class Repository<T> : IRepository<T> where T : BaseEntity, new()
         var entityToDelete = entity as BaseEntity;
         entityToDelete.UpdatedDate = DateTime.UtcNow;
         entityToDelete.IsDeleted = true;
+
         dbContext.Set<T>().Remove(entity);
     }
 
     public async Task<T> FindAsync(string partitionkey, string rowKey)
     {
-        var result = dbContext.Set<T>().FindAsync(partitionkey, rowKey).Result;
-        return result as T;
+        var result = await dbContext.Set<T>().FindAsync(partitionkey, rowKey);
+        return result;
     }
 
     public async Task<IEnumerable<T>> FindAllByPartitionKeyAsync(string partitionkey)
     {
-        var result = dbContext.Set<T>().Where(t => t.PartitionKey == partitionkey).ToListAsync().Result;
-        return result as IEnumerable<T>;
+        var result = await dbContext.Set<T>()
+                                    .Where(t => t.PartitionKey == partitionkey)
+                                    .ToListAsync();
+
+        return result;
     }
 
     public async Task<IEnumerable<T>> FindAllAsync()
     {
-        var result = dbContext.Set<T>().ToListAsync().Result;
+        var result = await dbContext.Set<T>()
+                                    .ToListAsync();
+
+        return result;
+    }
+
+    // ====== THÊM 2 METHOD BẠN YÊU CẦU ======
+
+    public async Task<IEnumerable<T>> FindAllByQuery(Expression<Func<T, bool>> filter)
+    {
+        var result = dbContext.Set<T>()
+                                    .Where(filter)
+                                    .ToListAsync().Result;
+
         return result as IEnumerable<T>;
+    }
+
+    public Task<IEnumerable<T>> FindAllInAuditByQuery(Expression<Func<T, bool>> filter)
+    {
+        throw new NotImplementedException();
     }
 }

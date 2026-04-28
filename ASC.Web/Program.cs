@@ -62,7 +62,7 @@ app.MapControllerRoute(
 
 app.MapRazorPages();
 
-// ================== SEED ==================
+// ================== SEED IDENTITY ==================
 using (var scope = app.Services.CreateScope())
 {
     var storageSeed = scope.ServiceProvider.GetRequiredService<IIdentitySeed>();
@@ -73,11 +73,22 @@ using (var scope = app.Services.CreateScope())
         scope.ServiceProvider.GetRequiredService<IOptions<ApplicationSettings>>());
 }
 
-// ================== NAVIGATION ==================
+// ================== NAVIGATION CACHE ==================
 using (var scope = app.Services.CreateScope())
 {
-    var navigationCacheOperations = scope.ServiceProvider.GetRequiredService<INavigationCacheOperations>();
+    var navigationCacheOperations =
+        scope.ServiceProvider.GetRequiredService<INavigationCacheOperations>();
+
     await navigationCacheOperations.CreateNavigationCacheAsync();
+}
+
+// ================== MASTER DATA CACHE ==================
+using (var scope = app.Services.CreateScope())
+{
+    var masterDataCacheOperations =
+        scope.ServiceProvider.GetRequiredService<IMasterDataCacheOperations>();
+
+    await masterDataCacheOperations.CreateMasterDataCacheAsync();
 }
 
 // ================== RUN ==================
